@@ -1,0 +1,5 @@
+scan_*.json
+items.json
+targets.json
+moves_*.log
+*.png
