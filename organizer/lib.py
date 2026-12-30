@@ -28,9 +28,11 @@ def center(r,c,j=0.12):
 def park(): mv(*sp(236,560)); time.sleep(0.25)
 def shot(path=None):
     with mss.MSS() as s:
-        i=s.grab(s.monitors[1])
+        # only the game window, on whichever monitor it is; pixels keep absolute screen coordinates
+        i=s.grab({'left':_L,'top':_T,'width':_W,'height':_HH})
         if path: mss.tools.to_png(i.rgb,i.size,output=path)
-        return np.asarray(i)[:,:,:3][:,:,::-1].astype(np.float32)
+        o=np.zeros((_T+_HH,_L+_W,3),np.float32); o[_T:,_L:]=np.asarray(i)[:,:,:3][:,:,::-1]
+        return o
 def occupancy(img):
     occ={}
     for r in range(12):
