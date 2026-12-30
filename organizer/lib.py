@@ -1,6 +1,6 @@
 """Shared helpers: window, grid geometry (scaled from 1366x768), safe mouse moves and checks.
 Every move checks the game is in front and the mouse was not moved by the user; it never re-focuses."""
-import ctypes, time, random, json, re
+import ctypes, os, time, random, json, re
 import numpy as np, mss, mss.tools, pyautogui, pyperclip, win32gui
 ctypes.windll.user32.SetProcessDPIAware()
 pyautogui.PAUSE=0; pyautogui.FAILSAFE=True
@@ -12,11 +12,13 @@ TABS={t:(_L+x*S,_T+78*S) for t,x in {1:172,2:215,3:257,4:299}.items()}
 def sp(x,y): return (_L+x*S,_T+y*S)
 class Abort(Exception): pass
 LAST=[None]
+PAUSED=os.path.join(os.path.expanduser('~'),'.claude','PAUSED')
 def focus_once():
     if win32gui.GetForegroundWindow()==H: return
     pyautogui.moveTo(*sp(700,300)); pyautogui.press('alt'); win32gui.SetForegroundWindow(H); time.sleep(0.8)
 def focus():
     # strict: never re-focus, stop instead
+    while os.path.exists(PAUSED): time.sleep(0.25)  # emergency pause key (F9): hold before every click, then recheck below
     if win32gui.GetForegroundWindow()!=H or win32gui.IsIconic(H): raise Abort('game lost focus')
     if LAST[0] is not None:
         x,y=pyautogui.position()
